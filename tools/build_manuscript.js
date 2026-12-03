@@ -150,10 +150,10 @@ const children = [];
 // Title page
 children.push(new Paragraph({ spacing: { before: 3600, after: 360 }, alignment: AlignmentType.CENTER, children: [new TextRun({ text: TITLE, bold: true, size: 52, font: FONT })] }));
 children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 1200 }, children: [new TextRun({ text: SUBTITLE, italics: true, size: 26 })] }));
-children.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: '[Author Name]', size: 28 })] }));
+children.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Stacy Maffett', size: 28 })] }));
 // Copyright page
 children.push(new Paragraph({ children: [new PageBreak()] }));
-children.push(P('Copyright © 2026 [Author Name]. All rights reserved.', { spacing: { before: 4800, after: 120 } }));
+children.push(P('Copyright © 2026 Stacy Maffett. All rights reserved.', { spacing: { before: 4800, after: 120 } }));
 children.push(P('No part of this book may be reproduced, stored in a retrieval system or transmitted in any form or by any means, electronic, mechanical, photocopying, recording or otherwise, without the prior written permission of the author, except for brief quotations in reviews.'));
 children.push(P('Disclaimer: The recipes and information in this book are provided for general home-cooking use. Storage times are guidelines for best quality and depend on your ingredients, containers and storage conditions. Always check mixes before use and discard any that smell stale or show signs of moisture or spoilage. Readers with food allergies or dietary restrictions should check every ingredient label. The author and publisher are not responsible for any adverse effects resulting from the use of the information in this book.'));
 children.push(P('This book is inspired by the traditional, frugal cooking of Amish communities. It is not affiliated with or endorsed by any Amish community or organization.'));

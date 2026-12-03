@@ -15,7 +15,7 @@ e = html.escape
 TITLE = "The Complete Amish Dry Mix Pantry Cookbook"
 SUBTITLE = ("150 Budget-Friendly Homemade Dry Mixes and Meals from Scratch, with Baking, Soup and Seasoning Blends, "
             "Mixes in a Jar for Gifting, and a Shelf-Life Chart")
-AUTHOR = "[Author Name]"
+AUTHOR = "Stacy Maffett"
 WORDS = "One Two Three Four Five Six Seven Eight Nine Ten".split()
 
 EXTRA_CSS = """
@@ -76,6 +76,9 @@ table.t td:first-child { font-weight:600; color:var(--green); }
 .opener .mixes .kicker { margin-bottom:8px; display:block; }
 .opener .chips span { display:inline-block; background:var(--cream); border:1px solid #EFE4CC; color:var(--green); font-weight:600; font-size:9.4pt; padding:4px 11px; border-radius:20px; margin:0 6px 7px 0; }
 .blank { }
+/* baked photos: the fade is already in the image, so no transparent overlay is drawn */
+.baked::after { display:none !important; }
+.ph.baked { overflow:hidden; }
 /* ---------- compact edition: two recipes per page ---------- */
 .duo .slot { position:absolute; height:4.62in; overflow:hidden; }
 .duo .slot.s1 { top:calc(0.6in + 0.125in); }
@@ -257,6 +260,9 @@ def build():
 
     css = A.CSS + EXTRA_CSS
     js = (LAY / "paginate.js").read_text()
+    bake_map = LAY / "baked" / "map.json"
+    if bake_map.exists():
+        js = "window.__BAKED = " + bake_map.read_text() + ";\n" + js
     doc = f"<!doctype html><html><head><meta charset='utf-8'><title>{e(TITLE)}</title><style>{css}</style></head><body>{''.join(pages)}<script>{js}</script></body></html>"
     out = LAY / f"{OUT_NAME}.html"
     out.write_text(doc)
@@ -266,6 +272,8 @@ p.on('console', m => console.log('[page]', m.text()));
 await p.goto('file://{out}', {{ waitUntil: 'networkidle', timeout: 0 }});
 await p.waitForFunction(() => window.__paginated === true, null, {{ timeout: 0 }});
 const report = await p.evaluate(() => window.__report);
+require('fs').writeFileSync('{LAY / ("." + OUT_NAME + ".photos.json")}', JSON.stringify(report.photos));
+delete report.photos; delete report.shrunk;
 console.log(JSON.stringify(report));
 await p.pdf({{ path: '{LAY / (OUT_NAME + '.pdf')}', preferCSSPageSize: true, printBackground: true, timeout: 0 }});
 await b.close(); }})();"""

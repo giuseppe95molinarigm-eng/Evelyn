@@ -152,6 +152,25 @@
   }).join('');
   document.querySelectorAll('[data-ref]').forEach(s => { s.textContent = where['r:' + s.dataset.ref] || '?'; });
 
+  // 5. Photos: report every photo box (for pre-baking) and, if baked files exist, swap them in as plain images.
+  const FADE = { photo: 0.5, hero: 0.9, banner: 0.5, ph: 0 };
+  report.photos = [];
+  document.querySelectorAll('.photo, .hero, .banner, .ph').forEach(el => {
+    const kind = [...el.classList].find(c => c in FADE);
+    const m = (el.style.backgroundImage || '').match(/images\/(.*?)\.jpg/);
+    if (!kind || !m) return;
+    const r = el.getBoundingClientRect();
+    const key = `${kind}|${m[1]}|${Math.round(r.width)}x${Math.round(r.height)}`;
+    report.photos.push({ key, kind, slug: m[1], w: r.width, h: r.height, fade: FADE[kind] });
+    const baked = (window.__BAKED || {})[key];
+    if (baked) {
+      el.style.backgroundImage = 'none';
+      el.classList.add('baked');
+      el.innerHTML = `<img src="${baked}" alt="" style="display:block;width:100%;height:100%">` + el.innerHTML;
+    }
+  });
+  report.missingBaked = window.__BAKED ? report.photos.filter(p => !window.__BAKED[p.key]).length : null;
+
   report.pages = pages.length;
   report.halfOverflow = [...document.querySelectorAll('.duo .slot')].filter(s => s.scrollHeight > s.clientHeight + 1).length;
   window.__report = report;
